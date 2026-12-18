@@ -5,12 +5,17 @@ namespace Chatbot;
 /// </summary>
 public partial class MainForm : Form
 {
+    private readonly ChatService _service = new ChatService();
+
     public MainForm()
     {
         InitializeComponent();
     }
 
-    private void btnSend_Click(object? sender, EventArgs e)
+    /// <summary>
+    /// async olduğu için yanıt beklenirken pencere donmaz.
+    /// </summary>
+    private async void btnSend_Click(object? sender, EventArgs e)
     {
         string text = txtMessage.Text.Trim();
         if (text.Length == 0)
@@ -21,7 +26,15 @@ public partial class MainForm : Form
 
         AppendMessage("Sen", text, Color.RoyalBlue);
         txtMessage.Clear();
-        ShowStatus("Bot henüz bağlanmadı.", false);
+        btnSend.Enabled = false;   // yanıt gelmeden ikinci mesaj gönderilmesin
+        ShowStatus("Bot yazıyor...", false);
+
+        string answer = await _service.SendAsync(text);
+        AppendMessage("Bot", answer, Color.SeaGreen);
+
+        ShowStatus("Hazır.", false);
+        btnSend.Enabled = true;
+        txtMessage.Focus();
     }
 
     /// <summary>Enter mesajı gönderir, Shift+Enter alt satıra geçer.</summary>
