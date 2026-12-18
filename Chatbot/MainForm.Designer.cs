@@ -31,6 +31,7 @@ partial class MainForm
         rtbChat = new RichTextBox();
         txtMessage = new TextBox();
         btnSend = new Button();
+        btnClear = new Button();
         lblStatus = new Label();
         SuspendLayout();
         //
@@ -39,10 +40,10 @@ partial class MainForm
         rtbChat.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         rtbChat.BackColor = SystemColors.Window;
         rtbChat.Font = new Font("Segoe UI", 10F);
-        rtbChat.Location = new Point(12, 12);
+        rtbChat.Location = new Point(12, 46);
         rtbChat.Name = "rtbChat";
         rtbChat.ReadOnly = true;
-        rtbChat.Size = new Size(676, 396);
+        rtbChat.Size = new Size(676, 362);
         rtbChat.TabIndex = 2;
         rtbChat.Text = "";
         //
@@ -69,6 +70,17 @@ partial class MainForm
         btnSend.UseVisualStyleBackColor = true;
         btnSend.Click += btnSend_Click;
         //
+        // btnClear
+        //
+        btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnClear.Location = new Point(588, 10);
+        btnClear.Name = "btnClear";
+        btnClear.Size = new Size(100, 28);
+        btnClear.TabIndex = 4;
+        btnClear.Text = "Temizle";
+        btnClear.UseVisualStyleBackColor = true;
+        btnClear.Click += btnClear_Click;
+        //
         // lblStatus
         //
         lblStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -87,6 +99,7 @@ partial class MainForm
         ClientSize = new Size(700, 520);
         Controls.Add(txtMessage);
         Controls.Add(btnSend);
+        Controls.Add(btnClear);
         Controls.Add(rtbChat);
         Controls.Add(lblStatus);
         MinimumSize = new Size(560, 400);
@@ -102,5 +115,6 @@ partial class MainForm
     private RichTextBox rtbChat;
     private TextBox txtMessage;
     private Button btnSend;
+    private Button btnClear;
     private Label lblStatus;
 }

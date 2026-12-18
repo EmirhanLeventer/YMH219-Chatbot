@@ -26,14 +26,23 @@ public partial class MainForm : Form
 
         AppendMessage("Sen", text, Color.RoyalBlue);
         txtMessage.Clear();
-        btnSend.Enabled = false;   // yanıt gelmeden ikinci mesaj gönderilmesin
+        SetBusy(true);   // yanıt gelmeden ikinci mesaj gönderilmesin
         ShowStatus("Bot yazıyor...", false);
 
         string answer = await _service.SendAsync(text);
         AppendMessage("Bot", answer, Color.SeaGreen);
 
         ShowStatus("Hazır.", false);
-        btnSend.Enabled = true;
+        SetBusy(false);
+        txtMessage.Focus();
+    }
+
+    /// <summary>Sohbeti ve botun hatırladığı geçmişi siler.</summary>
+    private void btnClear_Click(object? sender, EventArgs e)
+    {
+        _service.ClearHistory();
+        rtbChat.Clear();
+        ShowStatus("Sohbet temizlendi.", false);
         txtMessage.Focus();
     }
 
@@ -59,6 +68,12 @@ public partial class MainForm : Form
         rtbChat.SelectionFont = rtbChat.Font;
         rtbChat.AppendText(text + "\n\n");
         rtbChat.ScrollToCaret();
+    }
+
+    private void SetBusy(bool busy)
+    {
+        btnSend.Enabled = !busy;
+        btnClear.Enabled = !busy;
     }
 
     private void ShowStatus(string text, bool isError)
