@@ -31,6 +31,10 @@ partial class MainForm
         rtbChat = new RichTextBox();
         txtMessage = new TextBox();
         btnSend = new Button();
+        lblModel = new Label();
+        cmbModel = new ComboBox();
+        lblRole = new Label();
+        cmbRole = new ComboBox();
         btnClear = new Button();
         lblStatus = new Label();
         SuspendLayout();
@@ -70,6 +74,42 @@ partial class MainForm
         btnSend.UseVisualStyleBackColor = true;
         btnSend.Click += btnSend_Click;
         //
+        // lblModel
+        //
+        lblModel.AutoSize = true;
+        lblModel.Location = new Point(12, 16);
+        lblModel.Name = "lblModel";
+        lblModel.Size = new Size(44, 15);
+        lblModel.TabIndex = 5;
+        lblModel.Text = "Model:";
+        //
+        // cmbModel
+        //
+        cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbModel.Location = new Point(62, 12);
+        cmbModel.Name = "cmbModel";
+        cmbModel.Size = new Size(170, 23);
+        cmbModel.TabIndex = 6;
+        cmbModel.SelectedIndexChanged += cmbModel_SelectedIndexChanged;
+        //
+        // lblRole
+        //
+        lblRole.AutoSize = true;
+        lblRole.Location = new Point(250, 16);
+        lblRole.Name = "lblRole";
+        lblRole.Size = new Size(27, 15);
+        lblRole.TabIndex = 7;
+        lblRole.Text = "Rol:";
+        //
+        // cmbRole
+        //
+        cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbRole.Location = new Point(284, 12);
+        cmbRole.Name = "cmbRole";
+        cmbRole.Size = new Size(150, 23);
+        cmbRole.TabIndex = 8;
+        cmbRole.SelectedIndexChanged += cmbRole_SelectedIndexChanged;
+        //
         // btnClear
         //
         btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -99,6 +139,10 @@ partial class MainForm
         ClientSize = new Size(700, 520);
         Controls.Add(txtMessage);
         Controls.Add(btnSend);
+        Controls.Add(lblModel);
+        Controls.Add(cmbModel);
+        Controls.Add(lblRole);
+        Controls.Add(cmbRole);
         Controls.Add(btnClear);
         Controls.Add(rtbChat);
         Controls.Add(lblStatus);
@@ -106,6 +150,7 @@ partial class MainForm
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Sohbet Botu";
+        Load += MainForm_Load;
         ResumeLayout(false);
         PerformLayout();
     }
@@ -115,6 +160,10 @@ partial class MainForm
     private RichTextBox rtbChat;
     private TextBox txtMessage;
     private Button btnSend;
+    private Label lblModel;
+    private ComboBox cmbModel;
+    private Label lblRole;
+    private ComboBox cmbRole;
     private Button btnClear;
     private Label lblStatus;
 }

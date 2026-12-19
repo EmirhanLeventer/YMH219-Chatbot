@@ -1,7 +1,7 @@
 namespace Chatbot;
 
 /// <summary>
-/// Ana pencere: üstte sohbet alanı, altta mesaj kutusu ve Gönder düğmesi.
+/// Ana pencere: üstte model ve rol seçimi, ortada sohbet alanı, altta mesaj kutusu ve Gönder düğmesi.
 /// </summary>
 public partial class MainForm : Form
 {
@@ -10,6 +10,43 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        cmbRole.Items.AddRange(BotRole.All);
+        cmbRole.SelectedIndex = 0;
+    }
+
+    private async void MainForm_Load(object? sender, EventArgs e)
+    {
+        try
+        {
+            await LoadModelsAsync();
+            ShowStatus("Hazır.", false);
+        }
+        catch (ChatException ex)
+        {
+            ShowStatus("Hata: " + ex.Message.Replace('\n', ' '), true);
+        }
+    }
+
+    /// <summary>Yüklü modelleri listeye doldurur; varsayılan model yoksa ilk yüklü model seçilir.</summary>
+    private async Task LoadModelsAsync()
+    {
+        List<string> models = await _service.GetModelsAsync();
+        if (models.Count == 0)
+            throw new ChatException("Ollama'da yüklü model yok.\nModeli indirmek için kurulum.bat dosyasını çalıştırın.");
+
+        cmbModel.Items.Clear();
+        cmbModel.Items.AddRange(models.ToArray());
+        cmbModel.SelectedIndex = Math.Max(0, models.IndexOf(_service.Model));
+    }
+
+    private void cmbModel_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        _service.Model = cmbModel.Text;
+    }
+
+    private void cmbRole_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        _service.Role = (BotRole)cmbRole.SelectedItem!;
     }
 
     /// <summary>
@@ -29,6 +66,9 @@ public partial class MainForm : Form
 
         try
         {
+            if (cmbModel.Items.Count == 0)
+                await LoadModelsAsync();   // açılışta Ollama kapalıysa tekrar dene
+
             string answer = await _service.SendAsync(text);
             AppendMessage("Sen", text, Color.RoyalBlue);
             AppendMessage("Bot", answer, Color.SeaGreen);
@@ -85,6 +125,8 @@ public partial class MainForm : Form
     {
         btnSend.Enabled = !busy;
         btnClear.Enabled = !busy;
+        cmbModel.Enabled = !busy;
+        cmbRole.Enabled = !busy;
         txtMessage.ReadOnly = busy;
     }
 

@@ -12,7 +12,9 @@ namespace Chatbot;
 /// </summary>
 public class ChatService
 {
-    private const string ApiUrl = "http://localhost:11434/api/chat";
+    private const string ApiUrl = "http://localhost:11434/api";
+    private const string NotConnectedMessage =
+        "Ollama'ya bağlanılamadı.\nOllama'nın kurulu ve açık olduğundan emin olun (kurulum için: kurulum.bat).";
 
     // HttpClient her istekte yeniden oluşturulmaz, tek bir tane kullanılır
     private static readonly HttpClient Client = new HttpClient
@@ -25,11 +27,29 @@ public class ChatService
 
     public string Model { get; set; } = "gemma3:4b";
 
+    /// <summary>Botun rolü; sistem talimatı olarak her isteğin başına eklenir.</summary>
+    public BotRole Role { get; set; } = BotRole.All[0];
+
+    /// <summary>Bilgisayarda yüklü modellerin adlarını getirir.</summary>
+    public async Task<List<string>> GetModelsAsync()
+    {
+        try
+        {
+            OllamaModelList? list = await Client.GetFromJsonAsync<OllamaModelList>(ApiUrl + "/tags");
+            return list?.Models.Select(m => m.Name).ToList() ?? new List<string>();
+        }
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is JsonException)
+        {
+            throw new ChatException(NotConnectedMessage, ex);
+        }
+    }
+
     public async Task<string> SendAsync(string text)
     {
         var userMessage = new ChatMessage("user", text);
 
         var request = new OllamaChatRequest { Model = Model };
+        request.Messages.Add(new ChatMessage("system", Role.Instruction));
         request.Messages.AddRange(_history);
         request.Messages.Add(userMessage);
 
@@ -52,7 +72,7 @@ public class ChatService
         try
         {
             // Nesne JSON'a çevrilir ve POST isteğinin gövdesine konur
-            using HttpResponseMessage response = await Client.PostAsJsonAsync(ApiUrl, request);
+            using HttpResponseMessage response = await Client.PostAsJsonAsync(ApiUrl + "/chat", request);
 
             if (response.StatusCode == HttpStatusCode.NotFound)
                 throw new ChatException($"\"{Model}\" modeli bu bilgisayarda yüklü değil.\n" +
@@ -70,8 +90,7 @@ public class ChatService
         }
         catch (HttpRequestException ex)
         {
-            throw new ChatException("Ollama'ya bağlanılamadı.\n" +
-                                    "Ollama'nın kurulu ve açık olduğundan emin olun.", ex);
+            throw new ChatException(NotConnectedMessage, ex);
         }
         catch (TaskCanceledException ex)
         {

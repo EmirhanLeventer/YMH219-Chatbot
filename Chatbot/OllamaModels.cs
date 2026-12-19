@@ -25,3 +25,16 @@ public class OllamaChatResponse
     [JsonPropertyName("message")]
     public ChatMessage? Message { get; set; }
 }
+
+/// <summary>Bilgisayarda yüklü modellerin listesi (/api/tags cevabı).</summary>
+public class OllamaModelList
+{
+    [JsonPropertyName("models")]
+    public List<OllamaModel> Models { get; set; } = new List<OllamaModel>();
+}
+
+public class OllamaModel
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+}
