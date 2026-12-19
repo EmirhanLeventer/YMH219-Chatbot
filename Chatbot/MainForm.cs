@@ -24,17 +24,28 @@ public partial class MainForm : Form
             return;
         }
 
-        AppendMessage("Sen", text, Color.RoyalBlue);
-        txtMessage.Clear();
         SetBusy(true);   // yanıt gelmeden ikinci mesaj gönderilmesin
-        ShowStatus("Bot yazıyor...", false);
+        ShowStatus("Bot yazıyor... (ilk mesajda model yüklendiği için biraz sürebilir)", false);
 
-        string answer = await _service.SendAsync(text);
-        AppendMessage("Bot", answer, Color.SeaGreen);
-
-        ShowStatus("Hazır.", false);
-        SetBusy(false);
-        txtMessage.Focus();
+        try
+        {
+            string answer = await _service.SendAsync(text);
+            AppendMessage("Sen", text, Color.RoyalBlue);
+            AppendMessage("Bot", answer, Color.SeaGreen);
+            txtMessage.Clear();
+            ShowStatus("Hazır.", false);
+        }
+        catch (ChatException ex)
+        {
+            // Mesaj kutuda kalır, kullanıcı sorunu çözünce tekrar gönderebilir
+            ShowStatus("Hata: " + ex.Message.Split('\n')[0], true);
+            MessageBox.Show(this, ex.Message, "Yanıt alınamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            SetBusy(false);
+            txtMessage.Focus();
+        }
     }
 
     /// <summary>Sohbeti ve botun hatırladığı geçmişi siler.</summary>
@@ -74,6 +85,7 @@ public partial class MainForm : Form
     {
         btnSend.Enabled = !busy;
         btnClear.Enabled = !busy;
+        txtMessage.ReadOnly = busy;
     }
 
     private void ShowStatus(string text, bool isError)
