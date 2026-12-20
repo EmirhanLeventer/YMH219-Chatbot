@@ -17,7 +17,8 @@ public class BotRole
     public static readonly BotRole[] All =
     {
         new BotRole("Genel asistan",
-            "Yardımcı bir sohbet botusun. Türkçe, kısa ve anlaşılır yanıt ver. Düz metin yaz, biçimlendirme işareti kullanma."),
+            "Yardımcı bir sohbet botusun. Türkçe, kısa ve anlaşılır yanıt ver. " +
+            "Kullanıcının kendisi hakkında söylediklerini hatırla. Düz metin yaz, biçimlendirme işareti kullanma."),
         new BotRole("Ders asistanı",
             "Nesne tabanlı programlama dersi asistanısın. Konuları Türkçe, kısa ve basit C# örnekleriyle açıkla."),
         new BotRole("İngilizce öğretmeni",

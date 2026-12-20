@@ -61,6 +61,15 @@ public class ChatService
         return answer;
     }
 
+    public IReadOnlyList<ChatMessage> History => _history;
+
+    /// <summary>Dosyadan okunan sohbeti geçmişe koyar, bot kaldığı yerden devam eder.</summary>
+    public void SetHistory(List<ChatMessage> messages)
+    {
+        _history.Clear();
+        _history.AddRange(messages);
+    }
+
     public void ClearHistory()
     {
         _history.Clear();

@@ -35,6 +35,8 @@ partial class MainForm
         cmbModel = new ComboBox();
         lblRole = new Label();
         cmbRole = new ComboBox();
+        btnSave = new Button();
+        btnOpen = new Button();
         btnClear = new Button();
         lblStatus = new Label();
         SuspendLayout();
@@ -110,12 +112,34 @@ partial class MainForm
         cmbRole.TabIndex = 8;
         cmbRole.SelectedIndexChanged += cmbRole_SelectedIndexChanged;
         //
+        // btnSave
+        //
+        btnSave.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnSave.Location = new Point(454, 10);
+        btnSave.Name = "btnSave";
+        btnSave.Size = new Size(74, 28);
+        btnSave.TabIndex = 9;
+        btnSave.Text = "Kaydet";
+        btnSave.UseVisualStyleBackColor = true;
+        btnSave.Click += btnSave_Click;
+        //
+        // btnOpen
+        //
+        btnOpen.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnOpen.Location = new Point(534, 10);
+        btnOpen.Name = "btnOpen";
+        btnOpen.Size = new Size(74, 28);
+        btnOpen.TabIndex = 10;
+        btnOpen.Text = "Aç";
+        btnOpen.UseVisualStyleBackColor = true;
+        btnOpen.Click += btnOpen_Click;
+        //
         // btnClear
         //
         btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnClear.Location = new Point(588, 10);
+        btnClear.Location = new Point(614, 10);
         btnClear.Name = "btnClear";
-        btnClear.Size = new Size(100, 28);
+        btnClear.Size = new Size(74, 28);
         btnClear.TabIndex = 4;
         btnClear.Text = "Temizle";
         btnClear.UseVisualStyleBackColor = true;
@@ -143,10 +167,12 @@ partial class MainForm
         Controls.Add(cmbModel);
         Controls.Add(lblRole);
         Controls.Add(cmbRole);
+        Controls.Add(btnSave);
+        Controls.Add(btnOpen);
         Controls.Add(btnClear);
         Controls.Add(rtbChat);
         Controls.Add(lblStatus);
-        MinimumSize = new Size(560, 400);
+        MinimumSize = new Size(716, 400);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Sohbet Botu";
@@ -164,6 +190,8 @@ partial class MainForm
     private ComboBox cmbModel;
     private Label lblRole;
     private ComboBox cmbRole;
+    private Button btnSave;
+    private Button btnOpen;
     private Button btnClear;
     private Label lblStatus;
 }

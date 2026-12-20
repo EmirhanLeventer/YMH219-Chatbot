@@ -97,6 +97,61 @@ public partial class MainForm : Form
         txtMessage.Focus();
     }
 
+    private void btnSave_Click(object? sender, EventArgs e)
+    {
+        if (_service.History.Count == 0)
+        {
+            ShowStatus("Kaydedilecek bir sohbet yok.", true);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog();
+        dialog.Filter = "Sohbet dosyası (*.json)|*.json";
+        dialog.FileName = $"sohbet_{DateTime.Now:yyyyMMdd_HHmm}.json";
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            ChatFile.Save(dialog.FileName, _service.History);
+            ShowStatus("Sohbet kaydedildi: " + Path.GetFileName(dialog.FileName), false);
+        }
+        catch (ChatException ex)
+        {
+            ShowStatus("Hata: sohbet kaydedilemedi.", true);
+            MessageBox.Show(this, ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void btnOpen_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog();
+        dialog.Filter = "Sohbet dosyası (*.json)|*.json";
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            List<ChatMessage> messages = ChatFile.Load(dialog.FileName);
+            _service.SetHistory(messages);
+
+            rtbChat.Clear();
+            foreach (ChatMessage message in messages)
+            {
+                if (message.Role == "user")
+                    AppendMessage("Sen", message.Content, Color.RoyalBlue);
+                else
+                    AppendMessage("Bot", message.Content, Color.SeaGreen);
+            }
+            ShowStatus("Sohbet açıldı: " + Path.GetFileName(dialog.FileName), false);
+        }
+        catch (ChatException ex)
+        {
+            ShowStatus("Hata: sohbet açılamadı.", true);
+            MessageBox.Show(this, ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     /// <summary>Enter mesajı gönderir, Shift+Enter alt satıra geçer.</summary>
     private void txtMessage_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -125,6 +180,8 @@ public partial class MainForm : Form
     {
         btnSend.Enabled = !busy;
         btnClear.Enabled = !busy;
+        btnSave.Enabled = !busy;
+        btnOpen.Enabled = !busy;
         cmbModel.Enabled = !busy;
         cmbRole.Enabled = !busy;
         txtMessage.ReadOnly = busy;
